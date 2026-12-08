@@ -1,10 +1,26 @@
 package com.melody;
 
+/**
+ * Class for a Pawn piece.
+ */
 public class Pawn extends Piece {
+    /**
+     * Creates a pawn.
+     *
+     * @param color pawn color
+     * @param position initial square
+     */
     public Pawn(String color, Square position) {
         super(color, position);
     }
 
+    /**
+     * Determines whether a pawn can move to the target square.
+     *
+     * @param board current board
+     * @param target destination square
+     * @return {@code true} for a valid pawn move
+     */
     @Override
     public boolean isValidMove(Board board, Square target) {
         if (!isInside(board, target) || sameColor(target.getPiece())) {
@@ -33,6 +49,11 @@ public class Pawn extends Piece {
                 && target.isOccupied();
     }
 
+    /**
+     * Promotes this pawn to a queen.
+     *
+     * @return a queen of the pawn's color
+     */
     public Piece promote() {
         return new Queen(color, position);
     }

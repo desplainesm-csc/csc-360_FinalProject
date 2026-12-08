@@ -1,10 +1,26 @@
 package com.melody;
 
+/**
+ * Class for a Queen piece.
+ */
 public class Queen extends Piece {
+    /**
+     * Creates a queen.
+     *
+     * @param color queen color
+     * @param position initial square
+     */
     public Queen(String color, Square position) {
         super(color, position);
     }
 
+    /**
+     * Determines whether the queen can move to the target square.
+     *
+     * @param board current board
+     * @param target destination square
+     * @return {@code true} for a valid queen move
+     */
     @Override
     public boolean isValidMove(Board board, Square target) {
         if (!isInside(board, target) || sameColor(target.getPiece())) {
