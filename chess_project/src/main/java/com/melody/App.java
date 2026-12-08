@@ -8,6 +8,8 @@ import java.util.Optional;
 import java.util.Set;
 import javafx.application.Application;
 import javafx.concurrent.Task;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
@@ -15,8 +17,10 @@ import javafx.scene.control.Button;
 import javafx.scene.control.ChoiceDialog;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
+import javafx.scene.control.ListView;
 import javafx.scene.control.Tooltip;
 import javafx.scene.control.ToggleButton;
+import javafx.scene.control.TitledPane;
 import javafx.scene.input.ClipboardContent;
 import javafx.scene.input.Dragboard;
 import javafx.scene.input.TransferMode;
@@ -34,9 +38,12 @@ public class App extends Application {
     private final Tooltip[][] squareTooltips = new Tooltip[8][8];
     private final Set<Square> highlightedSquares = new HashSet<>();
     private final Set<Square> opponentHighlightedSquares = new HashSet<>();
+    private final ObservableList<String> moveHistory = FXCollections.observableArrayList();
 
     private GridPane boardGrid;
     private VBox practiceEditor;
+    private TitledPane moveHistoryPane;
+    private ListView<String> moveHistoryList;
     private ToggleButton practiceToggle;
     private Button startButton;
     private Button undoButton;
@@ -57,7 +64,7 @@ public class App extends Application {
         root.setStyle("-fx-background-color: #202a35;");
         root.setTop(createToolbar());
         root.setCenter(createBoard());
-        root.setRight(createPracticeEditor());
+        root.setRight(createSidebar());
         root.setBottom(createFooter());
 
         Scene scene = new Scene(root, 1050, 800);
@@ -182,6 +189,21 @@ public class App extends Application {
         return practiceEditor;
     }
 
+    private VBox createSidebar() {
+        createPracticeEditor();
+        moveHistoryList = new ListView<>(moveHistory);
+        moveHistoryList.setPlaceholder(new Label("Moves will appear here."));
+        moveHistoryList.setPrefHeight(300);
+        moveHistoryPane = new TitledPane("Move History", moveHistoryList);
+        moveHistoryPane.setExpanded(false);
+        moveHistoryPane.setAnimated(true);
+
+        VBox sidebar = new VBox(12, practiceEditor, moveHistoryPane);
+        sidebar.setPadding(new Insets(12, 22, 12, 0));
+        sidebar.setPrefWidth(230);
+        return sidebar;
+    }
+
     private VBox createFooter() {
         statusLabel = new Label();
         statusLabel.setStyle("-fx-font-size: 14px; -fx-text-fill: #f2f2f2;");
@@ -198,6 +220,9 @@ public class App extends Application {
         if (matchStarted) {
             return;
         }
+        moveHistory.clear();
+        moveHistoryPane.setText("Move History");
+        committedMoves = 0;
         matchStarted = true;
         practiceMode = false;
         game.setPracticeMode(false);
@@ -305,7 +330,10 @@ public class App extends Application {
             return false;
         }
 
+        Piece movingPiece = from.getPiece();
+        boolean capture = to.isOccupied();
         boolean moved;
+        PieceType promotionChoice = null;
         if (game.getBoard().isPromotionMove(from, to)) {
             ChoiceDialog<PieceType> dialog = new ChoiceDialog<>(
                     PieceType.QUEEN, PieceType.values());
@@ -316,7 +344,8 @@ public class App extends Application {
             if (!choice.isPresent()) {
                 return false;
             }
-            moved = game.handleMove(from, to, choice.get());
+            promotionChoice = choice.get();
+            moved = game.handleMove(from, to, promotionChoice);
         } else {
             moved = game.handleMove(from, to);
         }
@@ -326,6 +355,8 @@ public class App extends Application {
             return false;
         }
 
+        recordMove(game.getCurrentPlayer().getColor(), movingPiece, from, to,
+                capture, promotionChoice);
         committedMoves++;
         game.switchTurn();
         refreshBoard();
@@ -344,17 +375,24 @@ public class App extends Application {
         boardGrid.setDisable(true);
         undoButton.setDisable(true);
         statusLabel.setText("Black is thinking...");
-        Task<Void> computerTurn = new Task<Void>() {
+        Task<MoveRecord> computerTurn = new Task<MoveRecord>() {
             @Override
-            protected Void call() {
+            protected MoveRecord call() {
+                Piece[][] before = snapshotBoard();
+                String color = game.getCurrentPlayer().getColor();
                 game.getCurrentPlayer().makeMove(game.getBoard());
-                return null;
+                return findMove(before, color);
             }
         };
         computerTurn.setOnSucceeded(event -> {
             boardGrid.setDisable(false);
-            committedMoves++;
-            game.switchTurn();
+            MoveRecord move = computerTurn.getValue();
+            if (move != null) {
+                recordMove(move.color, move.piece, move.from, move.to,
+                        move.capture, move.promotion);
+                committedMoves++;
+                game.switchTurn();
+            }
             refreshBoard();
             updateStatus();
         });
@@ -375,10 +413,92 @@ public class App extends Application {
             if (game.undoMove()) {
                 committedMoves--;
                 game.switchTurn();
+                if (!moveHistory.isEmpty()) {
+                    moveHistory.remove(moveHistory.size() - 1);
+                }
+                moveHistoryPane.setText("Move History (" + moveHistory.size() + ")");
             }
         }
         refreshBoard();
         updateStatus();
+    }
+
+    private void recordMove(String color, Piece piece, Square from, Square to,
+                            boolean capture, PieceType promotion) {
+        int moveNumber = (moveHistory.size() / 2) + 1;
+        String turnPrefix = color.equalsIgnoreCase("white")
+                ? moveNumber + ". "
+                : moveNumber + "... ";
+        String notation = turnPrefix
+                + capitalize(color) + ": "
+                + pieceName(piece) + " "
+                + from + (capture ? "x" : "-") + to;
+        if (promotion != null) {
+            notation += "=" + capitalize(promotion.name());
+        }
+        moveHistory.add(notation);
+        moveHistoryPane.setText("Move History (" + moveHistory.size() + ")");
+        moveHistoryList.scrollTo(moveHistory.size() - 1);
+    }
+
+    private Piece[][] snapshotBoard() {
+        Piece[][] snapshot = new Piece[8][8];
+        for (int row = 0; row < 8; row++) {
+            for (int column = 0; column < 8; column++) {
+                snapshot[row][column] = game.getBoard().getSquare(row, column).getPiece();
+            }
+        }
+        return snapshot;
+    }
+
+    private MoveRecord findMove(Piece[][] before, String color) {
+        Board board = game.getBoard();
+        Square from = null;
+        for (int row = 0; row < 8 && from == null; row++) {
+            for (int column = 0; column < 8; column++) {
+                if (before[row][column] != null
+                        && board.getSquare(row, column).getPiece() == null) {
+                    from = board.getSquare(row, column);
+                    break;
+                }
+            }
+        }
+        if (from == null) {
+            return null;
+        }
+
+        Piece movedPiece = before[from.getRow()][from.getColumn()];
+        for (int row = 0; row < 8; row++) {
+            for (int column = 0; column < 8; column++) {
+                Piece afterPiece = board.getSquare(row, column).getPiece();
+                if (afterPiece != null
+                        && !afterPiece.equals(before[row][column])
+                        && afterPiece.getColor().equalsIgnoreCase(color)) {
+                    Square to = board.getSquare(row, column);
+                    PieceType promotion = movedPiece instanceof Pawn
+                            && !(afterPiece instanceof Pawn)
+                            ? PieceType.valueOf(afterPiece.getClass().getSimpleName().toUpperCase())
+                            : null;
+                    return new MoveRecord(
+                            color,
+                            movedPiece,
+                            from,
+                            to,
+                            before[row][column] != null,
+                            promotion);
+                }
+            }
+        }
+        return null;
+    }
+
+    private String pieceName(Piece piece) {
+        return piece.getClass().getSimpleName();
+    }
+
+    private String capitalize(String value) {
+        String lower = value.toLowerCase(Locale.ROOT);
+        return Character.toUpperCase(lower.charAt(0)) + lower.substring(1);
     }
 
     private void showMovesFor(Square square) {
@@ -552,6 +672,25 @@ public class App extends Application {
         NONE,
         PLACE,
         ERASE
+    }
+
+    private static final class MoveRecord {
+        private final String color;
+        private final Piece piece;
+        private final Square from;
+        private final Square to;
+        private final boolean capture;
+        private final PieceType promotion;
+
+        private MoveRecord(String color, Piece piece, Square from, Square to,
+                           boolean capture, PieceType promotion) {
+            this.color = color;
+            this.piece = piece;
+            this.from = from;
+            this.to = to;
+            this.capture = capture;
+            this.promotion = promotion;
+        }
     }
 
     private enum PracticePiece {
