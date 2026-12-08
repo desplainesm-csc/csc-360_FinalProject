@@ -4,16 +4,30 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
+/**
+ * A computer player that evaluates and selects a move using board state.
+ */
 public class CpuPlayer extends Player {
     private final Random random;
     private static final int CHECKMATE_SCORE = 100000;
     private static final int CHECK_SCORE = 500;
     private static final int PROMOTION_SCORE = 800;
 
+    /**
+     * Creates a CPU player with a random tie-breaker.
+     *
+     * @param color player color
+     */
     public CpuPlayer(String color) {
         this(color, new Random());
     }
 
+    /**
+     * Creates a CPU player with an injected random number generator.
+     *
+     * @param color player color
+     * @param random random number generator used to break ties
+     */
     public CpuPlayer(String color, Random random) {
         super(color);
         this.random = random;
@@ -229,3 +243,8 @@ public class CpuPlayer extends Player {
         return moveColor.equalsIgnoreCase("white") ? "black" : "white";
     }
 }
+    /**
+     * Evaluates legal moves and applies the highest-scoring move.
+     *
+     * @param board board on which to move
+     */

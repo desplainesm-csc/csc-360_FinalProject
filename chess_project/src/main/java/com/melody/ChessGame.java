@@ -1,15 +1,25 @@
 package com.melody;
 
+/**
+ * Controls the game, including determining players, calling turns, parsing the board state, and game conditions/completion.
+ */
 public class ChessGame {
     private final Board board;
     private final Player player1;
     private final Player player2;
     private Player currentPlayer;
 
+    /** Creates a human player (playing white pieces) and CPU player (playing black pieces). */
     public ChessGame() {
         this(new HumanPlayer("white"), new CpuPlayer("black"));
     }
 
+    /**
+     * Creates a game with the specified players.
+     *
+     * @param player1 first player
+     * @param player2 second player
+     */
     public ChessGame(Player player1, Player player2) {
         board = new Board();
         this.player1 = player1;
@@ -17,11 +27,17 @@ public class ChessGame {
         currentPlayer = player1;
     }
 
+    /**
+     * Starts a chess game.
+     *
+     * @param args command-line arguments
+     */
     public static void main(String[] args) {
         ChessGame game = new ChessGame();
         game.startGame();
     }
 
+    /** Initializes and runs the game loop until it ends. */
     public void startGame() {
         board.initialize();
         printBoard();
@@ -33,10 +49,16 @@ public class ChessGame {
         }
     }
 
+    /** Passes the turn to the other player. */
     public void switchTurn() {
         currentPlayer = currentPlayer == player1 ? player2 : player1;
     }
 
+    /**
+     * Checks for checkmate or stalemate and reports the result.
+     *
+     * @return {@code true} when the game is over
+     */
     public boolean checkGameOver() {
         String color = currentPlayer.getColor();
         if (board.isCheckmate(color)) {
@@ -50,14 +72,31 @@ public class ChessGame {
         return false;
     }
 
+    /**
+     * Attempts to move a piece between squares.
+     *
+     * @param from origin square
+     * @param to destination square
+     * @return {@code true} when the move succeeds
+     */
     public boolean handleMove(Square from, Square to) {
         return board.movePiece(from, to);
     }
 
+    /**
+     * Gets the game's board.
+     *
+     * @return the game's board
+     */
     public Board getBoard() {
         return board;
     }
 
+    /**
+     * Gets the player whose turn is active.
+     *
+     * @return the current player
+     */
     public Player getCurrentPlayer() {
         return currentPlayer;
     }

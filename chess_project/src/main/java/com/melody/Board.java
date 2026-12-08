@@ -1,9 +1,13 @@
 package com.melody;
 
+/**
+ * Represents the 8x8 or 64 tiled chess board and game/state rules.
+ */
 public class Board {
     private final Piece[][] grid;
     private final Square[][] squares;
 
+    /** Creates an empty board. */
     public Board() {
         grid = new Piece[8][8];
         squares = new Square[8][8];
@@ -14,6 +18,7 @@ public class Board {
         }
     }
 
+    /** Places all pieces in their standard starting positions. */
     public void initialize() {
         for (int row = 0; row < 8; row++) {
             for (int column = 0; column < 8; column++) {
@@ -41,10 +46,22 @@ public class Board {
         setPiece(row, 7, new Rook(color, squares[row][7]));
     }
 
+    /**
+     * Gets the underlying piece array.
+     *
+     * @return the piece grid
+     */
     public Piece[][] getGrid() {
         return grid;
     }
 
+    /**
+     * Gets a square by board coordinates.
+     *
+     * @param row zero-based row
+     * @param column zero-based column
+     * @return the square, or {@code null} outside the board
+     */
     public Square getSquare(int row, int column) {
         if (row < 0 || row >= 8 || column < 0 || column >= 8) {
             return null;
@@ -52,6 +69,12 @@ public class Board {
         return squares[row][column];
     }
 
+    /**
+     * Converts algebraic notation to a square.
+     *
+     * @param notation square name such as {@code "e4"}
+     * @return matching square, or {@code null} for invalid notation
+     */
     public Square parseSquare(String notation) {
         if (notation == null || notation.length() != 2) {
             return null;
@@ -66,6 +89,13 @@ public class Board {
         return getSquare(row, column);
     }
 
+    /**
+     * Places a piece at a board coordinate.
+     *
+     * @param row zero-based row
+     * @param column zero-based column
+     * @param piece piece to place
+     */
     public void setPiece(int row, int column, Piece piece) {
         grid[row][column] = piece;
         squares[row][column].setPiece(piece);
@@ -74,6 +104,13 @@ public class Board {
         }
     }
 
+    /**
+     * Checks whether a move is legal and does not leave the mover in check.
+     *
+     * @param from origin square
+     * @param to destination square
+     * @return {@code true} when the move is legal
+     */
     public boolean isValidMove(Square from, Square to) {
         if (from == null || to == null || !from.isOccupied()) {
             return false;
@@ -98,6 +135,13 @@ public class Board {
         return valid;
     }
 
+    /**
+     * Applies a legal move and handles pawn promotion.
+     *
+     * @param from origin square
+     * @param to destination square
+     * @return {@code true} when the move was applied
+     */
     public boolean movePiece(Square from, Square to) {
         if (!isValidMove(from, to)) {
             return false;
@@ -113,6 +157,12 @@ public class Board {
         return true;
     }
 
+    /**
+     * Determines whether the specified color is in check.
+     *
+     * @param color color to evaluate
+     * @return {@code true} when that color's king is attacked
+     */
     public boolean isCheck(String color) {
         Square kingSquare = null;
         for (int row = 0; row < 8 && kingSquare == null; row++) {
@@ -156,6 +206,12 @@ public class Board {
         return piece.isValidMove(this, target);
     }
 
+    /**
+     * Determines whether the specified color is checkmated.
+     *
+     * @param color color to evaluate
+     * @return {@code true} when the color is in check without a legal move
+     */
     public boolean isCheckmate(String color) {
         if (!isCheck(color)) {
             return false;
@@ -163,6 +219,12 @@ public class Board {
         return !hasAnyLegalMove(color);
     }
 
+    /**
+     * Determines whether the specified color is stalemated.
+     *
+     * @param color color to evaluate
+     * @return {@code true} when the color has no move but is not in check
+     */
     public boolean isStalemate(String color) {
         return !isCheck(color) && !hasAnyLegalMove(color);
     }
@@ -186,6 +248,11 @@ public class Board {
         return false;
     }
 
+    /**
+     * Checks whether every square is occupied.
+     *
+     * @return {@code true} when every board square is occupied
+     */
     public boolean isFull() {
         for (int row = 0; row < 8; row++) {
             for (int column = 0; column < 8; column++) {
