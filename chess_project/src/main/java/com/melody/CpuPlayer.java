@@ -49,7 +49,7 @@ public class CpuPlayer extends Player {
             Piece movingPiece = from.getPiece();
             Piece capturedPiece = to.getPiece();
 
-            board.movePiece(from, to);
+            board.movePieceForAnalysis(from, to);
             String opponent = oppositeColor(color);
             int score = evaluateBoard(board, color);
 
@@ -82,7 +82,7 @@ public class CpuPlayer extends Player {
                     Piece replyMovingPiece = replyFrom.getPiece();
                     Piece replyCapturedPiece = replyTo.getPiece();
 
-                    board.movePiece(replyFrom, replyTo);
+                    board.movePieceForAnalysis(replyFrom, replyTo);
                     int replyScore = evaluateBoard(board, color);
                     if (board.isCheckmate(color)) {
                         replyScore -= CHECKMATE_SCORE;
