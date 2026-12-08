@@ -84,6 +84,18 @@ public class ChessGame {
     }
 
     /**
+     * Attempts to move a piece and use the selected promotion type if needed.
+     *
+     * @param from origin square
+     * @param to destination square
+     * @param promotionChoice selected promotion type
+     * @return {@code true} when the move succeeds
+     */
+    public boolean handleMove(Square from, Square to, PieceType promotionChoice) {
+        return board.movePiece(from, to, promotionChoice);
+    }
+
+    /**
      * Reverts the most recent move.
      *
      * @return {@code true} when a move was reverted

@@ -1,5 +1,6 @@
 package com.melody;
 
+import java.util.Locale;
 import java.util.Scanner;
 
 /**
@@ -35,13 +36,14 @@ public class HumanPlayer extends Player {
      */
     @Override
     public void makeMove(Board board) {
-        System.out.print(color + " move (for example: e2 e4): ");
+        System.out.print(color + " move (for example: e2 e4 or a7 a8 knight; "
+                + "promotion choices: queen, rook, bishop, knight): ");
         if (!scanner.hasNextLine()) {
             return;
         }
         String line = scanner.nextLine().trim();
         String[] parts = line.split("\\s+");
-        if (parts.length != 2) {
+        if (parts.length != 2 && parts.length != 3) {
             System.out.println("Invalid move format.");
             return;
         }
@@ -51,8 +53,25 @@ public class HumanPlayer extends Player {
             System.out.println("Invalid square.");
             return;
         }
-        if (!board.movePiece(from, to)) {
-            System.out.println("Move is not allowed.");
+        PieceType promotionChoice = null;
+        if (parts.length == 3) {
+            try {
+                promotionChoice = PieceType.valueOf(parts[2].toUpperCase(Locale.ROOT));
+            } catch (IllegalArgumentException exception) {
+                System.out.println("Invalid promotion piece.");
+                return;
+            }
+        }
+
+        boolean moved = parts.length == 3
+                ? board.movePiece(from, to, promotionChoice)
+                : board.movePiece(from, to);
+        if (!moved) {
+            if (parts.length == 2 && board.isPromotionMove(from, to)) {
+                System.out.println("Choose queen, rook, bishop, or knight to promote.");
+            } else {
+                System.out.println("Move is not allowed.");
+            }
         }
     }
 }

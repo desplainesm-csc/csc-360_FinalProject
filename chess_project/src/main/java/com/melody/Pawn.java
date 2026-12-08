@@ -49,12 +49,33 @@ public class Pawn extends Piece {
                 && target.isOccupied();
     }
 
-    /**
-     * Promotes this pawn to a queen.
-     *
-     * @return a queen of the pawn's color
-     */
+    /** Promotes this pawn to a queen by default. */
     public Piece promote() {
-        return new Queen(color, position);
+        return promote(PieceType.QUEEN);
+    }
+
+    /**
+     * Promotes this pawn to the selected piece type.
+     *
+     * @param pieceType type of piece to create
+     * @return the promoted piece
+     */
+    public Piece promote(PieceType pieceType) {
+        if (pieceType == null) {
+            throw new IllegalArgumentException("Promotion piece type cannot be null.");
+        }
+
+        switch (pieceType) {
+            case QUEEN:
+                return new Queen(color, position);
+            case ROOK:
+                return new Rook(color, position);
+            case KNIGHT:
+                return new Knight(color, position);
+            case BISHOP:
+                return new Bishop(color, position);
+            default:
+                throw new IllegalArgumentException("Unsupported promotion piece type.");
+        }
     }
 }

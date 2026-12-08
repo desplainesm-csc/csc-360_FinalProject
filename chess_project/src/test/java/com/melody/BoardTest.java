@@ -106,7 +106,7 @@ class BoardTest {
         put(7, 4, new King("white", square(7, 4)));
         put(0, 4, new King("black", square(0, 4)));
         Pawn pawn = put(1, 0, new Pawn("white", square(1, 0)));
-        assertTrue(board.movePiece(square(1, 0), square(0, 0)));
+        assertTrue(board.movePiece(square(1, 0), square(0, 0), PieceType.QUEEN));
         assertInstanceOf(Queen.class, square(0, 0).getPiece());
         assertTrue(board.undoMove());
         assertSame(pawn, square(1, 0).getPiece());
@@ -157,7 +157,7 @@ class BoardTest {
         put(0, 4, new King("black", square(0, 4)));
         put(1, 0, new Pawn("white", square(1, 0)));
 
-        assertTrue(board.movePiece(square(1, 0), square(0, 0)));
+        assertTrue(board.movePiece(square(1, 0), square(0, 0), PieceType.QUEEN));
         assertInstanceOf(Queen.class, square(0, 0).getPiece());
         assertEquals("white", square(0, 0).getPiece().getColor());
     }
