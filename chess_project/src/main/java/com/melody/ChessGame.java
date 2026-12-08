@@ -8,6 +8,7 @@ public class ChessGame {
     private final Player player1;
     private final Player player2;
     private Player currentPlayer;
+    private boolean practiceMode;
 
     /** Creates a human player (playing white pieces) and CPU player (playing black pieces). */
     public ChessGame() {
@@ -39,7 +40,9 @@ public class ChessGame {
 
     /** Initializes and runs the game loop until it ends. */
     public void startGame() {
-        board.initialize();
+        if (!practiceMode) {
+            board.initialize();
+        }
         printBoard();
         while (!checkGameOver()) {
             System.out.println("\n" + currentPlayer.getColor() + "'s turn");
@@ -47,6 +50,15 @@ public class ChessGame {
             printBoard();
             switchTurn();
         }
+    }
+
+    /**
+     * Enables or disables practice mode.
+     *
+     * @param enabled {@code true} to preserve a custom board position when the game starts
+     */
+    public void setPracticeMode(boolean enabled) {
+        practiceMode = enabled;
     }
 
     /** Passes the turn to the other player. */
