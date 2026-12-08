@@ -1,7 +1,7 @@
 package com.melody;
 
 /**
- * Controls the game, including determining players, calling turns, parsing the board state, and game conditions/completion.
+ * Coordinates a chess game by managing its board, players, turns, and game-ending conditions.
  */
 public class ChessGame {
     private final Board board;
@@ -10,15 +10,19 @@ public class ChessGame {
     private Player currentPlayer;
     private boolean practiceMode;
 
-    /** Creates a human player (playing white pieces) and CPU player (playing black pieces). */
+    /**
+     * Creates a game with a human player as white and a CPU player as black.
+     * The human player takes the first turn.
+     */
     public ChessGame() {
         this(new HumanPlayer("white"), new CpuPlayer("black"));
     }
 
     /**
-     * Creates a game with the specified players.
+     * Creates a game with the specified players and an empty board.
+     * The first player takes the first turn.
      *
-     * @param player1 first player
+     * @param player1 first player, who moves first
      * @param player2 second player
      */
     public ChessGame(Player player1, Player player2) {
@@ -29,7 +33,7 @@ public class ChessGame {
     }
 
     /**
-     * Starts a chess game.
+     * Creates a default game and runs it until checkmate or stalemate.
      *
      * @param args command-line arguments
      */
@@ -38,7 +42,11 @@ public class ChessGame {
         game.startGame();
     }
 
-    /** Initializes and runs the game loop until it ends. */
+    /**
+     * Runs the game loop until the current player is checkmated or stalemated.
+     * Initializes the board first unless practice mode is enabled, and delegates
+     * each turn to the current player.
+     */
     public void startGame() {
         if (!practiceMode) {
             board.initialize();
@@ -53,7 +61,8 @@ public class ChessGame {
     }
 
     /**
-     * Enables or disables practice mode.
+     * Enables or disables practice mode. When enabled, {@link #startGame()}
+     * preserves the current board position instead of resetting it.
      *
      * @param enabled {@code true} to preserve a custom board position when the game starts
      */
@@ -61,15 +70,16 @@ public class ChessGame {
         practiceMode = enabled;
     }
 
-    /** Passes the turn to the other player. */
+    /** Changes the current player to the other configured player. */
     public void switchTurn() {
         currentPlayer = currentPlayer == player1 ? player2 : player1;
     }
 
     /**
-     * Checks for checkmate or stalemate and reports the result.
+     * Checks whether the current player is checkmated or stalemated and prints
+     * the corresponding result when the game has ended.
      *
-     * @return {@code true} when the game is over
+     * @return {@code true} if the current position is checkmate or stalemate
      */
     public boolean checkGameOver() {
         String color = currentPlayer.getColor();
@@ -85,48 +95,52 @@ public class ChessGame {
     }
 
     /**
-     * Attempts to move a piece between squares.
+     * Attempts to move a piece on the board without changing the current player.
+     * A pawn promotion must be submitted with an explicit promotion choice using
+     * {@link #handleMove(Square, Square, PieceType)}.
      *
-     * @param from origin square
+     * @param from square containing the piece to move
      * @param to destination square
-     * @return {@code true} when the move succeeds
+     * @return {@code true} if the move is legal and was applied
      */
     public boolean handleMove(Square from, Square to) {
         return board.movePiece(from, to);
     }
 
     /**
-     * Attempts to move a piece and use the selected promotion type if needed.
+     * Attempts to move a piece without changing the current player. The promotion
+     * choice must be supplied exactly when the move promotes a pawn.
      *
-     * @param from origin square
+     * @param from square containing the piece to move
      * @param to destination square
-     * @param promotionChoice selected promotion type
-     * @return {@code true} when the move succeeds
+     * @param promotionChoice piece type to use for a promoting pawn move, or
+     *                        {@code null} when the move is not a promotion
+     * @return {@code true} if the move is legal and was applied
      */
     public boolean handleMove(Square from, Square to, PieceType promotionChoice) {
         return board.movePiece(from, to, promotionChoice);
     }
 
     /**
-     * Reverts the most recent move.
+     * Reverts the most recent board move without changing the current player.
      *
-     * @return {@code true} when a move was reverted
+     * @return {@code true} if a move was available to undo
      */
     public boolean undoMove() {
         return board.undoMove();
     }
 
     /**
-     * Gets the game's board.
+     * Returns the game's board, which callers may inspect or modify.
      *
-     * @return the game's board
+     * @return the board associated with this game
      */
     public Board getBoard() {
         return board;
     }
 
     /**
-     * Gets the player whose turn is active.
+     * Returns the player whose turn is currently active.
      *
      * @return the current player
      */

@@ -1,7 +1,7 @@
 package com.melody;
 
 /**
- * The base interface implemented by all the other chess pieces.
+ * The abstract base class for all chess pieces.
  */
 public abstract class Piece {
     /** The piece's chess color. */

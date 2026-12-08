@@ -31,7 +31,10 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
-/** JavaFX interface for playing and setting up a chess game. */
+/**
+ * JavaFX application for playing chess, editing practice positions, and reviewing
+ * the move history.
+ */
 public class App extends Application {
     private final ChessGame game = new ChessGame();
     private final Button[][] squareButtons = new Button[8][8];
@@ -56,6 +59,16 @@ public class App extends Application {
     private int committedMoves;
     private EditorAction editorAction = EditorAction.NONE;
 
+    /** Creates the JavaFX chess application and its game state. */
+    public App() {
+    }
+
+    /**
+     * Initializes the chessboard and constructs the main application window,
+     * including the board, toolbar, practice editor, and move-history sidebar.
+     *
+     * @param stage primary application window
+     */
     @Override
     public void start(Stage stage) {
         game.getBoard().initialize();
@@ -701,6 +714,7 @@ public class App extends Application {
         KNIGHT,
         PAWN;
 
+        /** @return the piece type with its first letter capitalized */
         @Override
         public String toString() {
             String value = name().toLowerCase();
@@ -708,6 +722,11 @@ public class App extends Application {
         }
     }
 
+    /**
+     * Starts the JavaFX runtime and launches the chess application.
+     *
+     * @param args command-line arguments passed to the JavaFX launcher
+     */
     public static void main(String[] args) {
         launch(args);
     }
