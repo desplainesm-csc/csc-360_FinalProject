@@ -1,4 +1,4 @@
 /**
- * Provides the model and console game classes for a two-player chess application.
+ * Provides the chess model, console game, and JavaFX interface.
  */
 package com.melody;
