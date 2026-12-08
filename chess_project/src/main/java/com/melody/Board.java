@@ -1,16 +1,21 @@
 package com.melody;
 
+import java.util.ArrayDeque;
+import java.util.Deque;
+
 /**
  * Represents the 8x8 or 64 tiled chess board and game/state rules.
  */
 public class Board {
     private final Piece[][] grid;
     private final Square[][] squares;
+    private final Deque<Move> moveHistory;
 
     /** Creates an empty board. */
     public Board() {
         grid = new Piece[8][8];
         squares = new Square[8][8];
+        moveHistory = new ArrayDeque<>();
         for (int row = 0; row < 8; row++) {
             for (int column = 0; column < 8; column++) {
                 squares[row][column] = new Square(row, column);
@@ -26,6 +31,7 @@ public class Board {
                 squares[row][column].setPiece(null);
             }
         }
+        moveHistory.clear();
 
         placeBackRank(0, "black");
         for (int column = 0; column < 8; column++) {
@@ -143,10 +149,19 @@ public class Board {
      * @return {@code true} when the move was applied
      */
     public boolean movePiece(Square from, Square to) {
+        return movePiece(from, to, true);
+    }
+
+    boolean movePieceForAnalysis(Square from, Square to) {
+        return movePiece(from, to, false);
+    }
+
+    private boolean movePiece(Square from, Square to, boolean recordMove) {
         if (!isValidMove(from, to)) {
             return false;
         }
         Piece piece = from.getPiece();
+        Piece captured = to.getPiece();
         setPiece(to.getRow(), to.getColumn(), piece);
         setPiece(from.getRow(), from.getColumn(), null);
         if (piece instanceof Pawn
@@ -154,6 +169,25 @@ public class Board {
                 || (piece.getColor().equalsIgnoreCase("black") && to.getRow() == 7))) {
             setPiece(to.getRow(), to.getColumn(), ((Pawn) piece).promote());
         }
+        if (recordMove) {
+            moveHistory.push(new Move(from, to, piece, captured));
+        }
+        return true;
+    }
+
+    /**
+     * Reverts the most recent move.
+     *
+     * @return {@code true} when a move was reverted
+     */
+    public boolean undoMove() {
+        if (moveHistory.isEmpty()) {
+            return false;
+        }
+
+        Move move = moveHistory.pop();
+        setPiece(move.from.getRow(), move.from.getColumn(), move.piece);
+        setPiece(move.to.getRow(), move.to.getColumn(), move.capturedPiece);
         return true;
     }
 
@@ -262,5 +296,19 @@ public class Board {
             }
         }
         return true;
+    }
+
+    private static final class Move {
+        private final Square from;
+        private final Square to;
+        private final Piece piece;
+        private final Piece capturedPiece;
+
+        private Move(Square from, Square to, Piece piece, Piece capturedPiece) {
+            this.from = from;
+            this.to = to;
+            this.piece = piece;
+            this.capturedPiece = capturedPiece;
+        }
     }
 }

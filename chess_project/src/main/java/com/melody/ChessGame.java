@@ -84,6 +84,15 @@ public class ChessGame {
     }
 
     /**
+     * Reverts the most recent move.
+     *
+     * @return {@code true} when a move was reverted
+     */
+    public boolean undoMove() {
+        return board.undoMove();
+    }
+
+    /**
      * Gets the game's board.
      *
      * @return the game's board
