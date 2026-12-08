@@ -174,25 +174,52 @@ public class Board {
      * @return {@code true} when the move was applied
      */
     public boolean movePiece(Square from, Square to) {
-        return movePiece(from, to, true);
+        return movePiece(from, to, null, true);
+    }
+
+    /**
+     * Applies a legal move, requiring a choice when a pawn reaches its promotion rank.
+     *
+     * @param from origin square
+     * @param to destination square
+     * @param promotionChoice piece type to create if the move promotes a pawn
+     * @return {@code true} when the move was applied
+     */
+    public boolean movePiece(Square from, Square to, PieceType promotionChoice) {
+        return movePiece(from, to, promotionChoice, true);
     }
 
     boolean movePieceForAnalysis(Square from, Square to) {
-        return movePiece(from, to, false);
+        PieceType promotionChoice = isPromotionMove(from, to) ? PieceType.QUEEN : null;
+        return movePiece(from, to, promotionChoice, false);
     }
 
-    private boolean movePiece(Square from, Square to, boolean recordMove) {
+    boolean isPromotionMove(Square from, Square to) {
+        if (from == null || to == null || !(from.getPiece() instanceof Pawn)) {
+            return false;
+        }
+        String color = from.getPiece().getColor();
+        return (color.equalsIgnoreCase("white") && to.getRow() == 0)
+                || (color.equalsIgnoreCase("black") && to.getRow() == 7);
+    }
+
+    private boolean movePiece(
+            Square from, Square to, PieceType promotionChoice, boolean recordMove) {
         if (!isValidMove(from, to)) {
             return false;
         }
         Piece piece = from.getPiece();
+        boolean promoting = isPromotionMove(from, to);
+        if ((promoting && promotionChoice == null)
+                || (!promoting && promotionChoice != null)) {
+            return false;
+        }
+
         Piece captured = to.getPiece();
         setPiece(to.getRow(), to.getColumn(), piece);
         setPiece(from.getRow(), from.getColumn(), null);
-        if (piece instanceof Pawn
-                && ((piece.getColor().equalsIgnoreCase("white") && to.getRow() == 0)
-                || (piece.getColor().equalsIgnoreCase("black") && to.getRow() == 7))) {
-            setPiece(to.getRow(), to.getColumn(), ((Pawn) piece).promote());
+        if (promoting) {
+            setPiece(to.getRow(), to.getColumn(), ((Pawn) piece).promote(promotionChoice));
         }
         if (recordMove) {
             moveHistory.push(new Move(from, to, piece, captured));

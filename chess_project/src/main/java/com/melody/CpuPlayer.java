@@ -112,9 +112,13 @@ public class CpuPlayer extends Player {
 
         if (!bestMoves.isEmpty()) {
             int[] move = bestMoves.get(random.nextInt(bestMoves.size()));
-            board.movePiece(
-                    board.getSquare(move[0], move[1]),
-                    board.getSquare(move[2], move[3]));
+            Square from = board.getSquare(move[0], move[1]);
+            Square to = board.getSquare(move[2], move[3]);
+            if (board.isPromotionMove(from, to)) {
+                board.movePiece(from, to, PieceType.QUEEN);
+            } else {
+                board.movePiece(from, to);
+            }
         }
     }
 
