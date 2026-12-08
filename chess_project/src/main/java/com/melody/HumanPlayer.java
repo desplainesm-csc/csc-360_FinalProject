@@ -1,7 +1,7 @@
 package com.melody;
 
-import java.util.Scanner;
 import java.util.Locale;
+import java.util.Scanner;
 
 /**
  * A player whose moves are read from console input.
@@ -36,7 +36,8 @@ public class HumanPlayer extends Player {
      */
     @Override
     public void makeMove(Board board) {
-        System.out.print(color + " move (for example: e2 e4 or a7 a8 knight): ");
+        System.out.print(color + " move (for example: e2 e4 or a7 a8 knight; "
+                + "promotion choices: queen, rook, bishop, knight): ");
         if (!scanner.hasNextLine()) {
             return;
         }
@@ -66,7 +67,11 @@ public class HumanPlayer extends Player {
                 ? board.movePiece(from, to, promotionChoice)
                 : board.movePiece(from, to);
         if (!moved) {
-            System.out.println("Move is not allowed.");
+            if (parts.length == 2 && board.isPromotionMove(from, to)) {
+                System.out.println("Choose queen, rook, bishop, or knight to promote.");
+            } else {
+                System.out.println("Move is not allowed.");
+            }
         }
     }
 }

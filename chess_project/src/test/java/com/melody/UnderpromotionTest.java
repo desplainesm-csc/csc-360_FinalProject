@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
+import java.util.Scanner;
 import org.junit.jupiter.api.Test;
 
 class UnderpromotionTest {
@@ -39,6 +40,19 @@ class UnderpromotionTest {
         assertFalse(board.movePiece(board.parseSquare("a7"), board.parseSquare("a8")));
         assertSame(pawn, board.parseSquare("a7").getPiece());
         assertNull(board.parseSquare("a8").getPiece());
+    }
+
+    @Test
+    void humanPlayerCanEnterTheChosenPromotionPiece() {
+        Board board = new Board();
+        board.setPiece(7, 7, new King("white", board.getSquare(7, 7)));
+        board.setPiece(0, 7, new King("black", board.getSquare(0, 7)));
+        board.setPiece(1, 0, new Pawn("white", board.getSquare(1, 0)));
+
+        new HumanPlayer("white", new Scanner("a7 a8 knight\n")).makeMove(board);
+
+        assertInstanceOf(Knight.class, board.parseSquare("a8").getPiece());
+        assertEquals("white", board.parseSquare("a8").getPiece().getColor());
     }
 
     private void assertPromotion(String color, String choiceName,
