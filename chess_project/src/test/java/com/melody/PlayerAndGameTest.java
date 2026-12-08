@@ -33,6 +33,12 @@ class PlayerAndGameTest {
     void cpuMakesALegalMoveAndLeavesKingsSafe() {
         Board board = new Board();
         board.initialize();
+        Piece[][] startingPosition = new Piece[8][8];
+        for (int row = 0; row < 8; row++) {
+            for (int column = 0; column < 8; column++) {
+                startingPosition[row][column] = board.getSquare(row, column).getPiece();
+            }
+        }
         CpuPlayer cpu = new CpuPlayer("white", new Random(7));
         cpu.makeMove(board);
 
@@ -47,6 +53,12 @@ class PlayerAndGameTest {
         assertEquals(16, whitePieces);
         assertFalse(board.isCheck("white"));
         assertFalse(board.isCheckmate("black"));
+        assertTrue(board.undoMove());
+        for (int row = 0; row < 8; row++) {
+            for (int column = 0; column < 8; column++) {
+                assertSame(startingPosition[row][column], board.getSquare(row, column).getPiece());
+            }
+        }
     }
 
     @Test
@@ -149,6 +161,30 @@ class PlayerAndGameTest {
         game.getBoard().setPiece(2, 2, new King("white", game.getBoard().getSquare(2, 2)));
         game.switchTurn();
         assertTrue(game.checkGameOver());
+    }
+
+    @Test
+    void gameCanUndoAMoveAndPlayAnAlternative() {
+        Player white = new Player("white") {
+            @Override
+            public void makeMove(Board board) {
+            }
+        };
+        Player black = new Player("black") {
+            @Override
+            public void makeMove(Board board) {
+            }
+        };
+        ChessGame game = new ChessGame(white, black);
+        Board board = game.getBoard();
+        board.initialize();
+
+        assertTrue(game.handleMove(board.parseSquare("e2"), board.parseSquare("e4")));
+        assertTrue(game.undoMove());
+        assertInstanceOf(Pawn.class, board.parseSquare("e2").getPiece());
+        assertNull(board.parseSquare("e4").getPiece());
+        assertTrue(game.handleMove(board.parseSquare("e2"), board.parseSquare("e3")));
+        assertInstanceOf(Pawn.class, board.parseSquare("e3").getPiece());
     }
 
     @Test

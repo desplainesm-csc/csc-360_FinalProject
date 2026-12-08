@@ -69,6 +69,61 @@ class BoardTest {
     }
 
     @Test
+    void undoesTheLastMoveAndAllowsTheMoveToBeReplayedOrChanged() {
+        board.initialize();
+        Square e2 = board.parseSquare("e2");
+        Square e4 = board.parseSquare("e4");
+        Piece pawn = e2.getPiece();
+
+        assertTrue(board.movePiece(e2, e4));
+        assertTrue(board.undoMove());
+        assertSame(pawn, e2.getPiece());
+        assertNull(e4.getPiece());
+        assertSame(e2, pawn.getPosition());
+
+        assertTrue(board.movePiece(e2, e4));
+        assertTrue(board.undoMove());
+        assertTrue(board.movePiece(e2, board.parseSquare("e3")));
+        assertNull(e2.getPiece());
+        assertSame(pawn, board.parseSquare("e3").getPiece());
+    }
+
+    @Test
+    void undoRestoresACapturedPieceAndAnUnpromotedPawn() {
+        board.initialize();
+        board.movePiece(board.parseSquare("e2"), board.parseSquare("e4"));
+        board.movePiece(board.parseSquare("d7"), board.parseSquare("d5"));
+        Piece capturingPawn = board.parseSquare("e4").getPiece();
+        Piece capturedPawn = board.parseSquare("d5").getPiece();
+
+        assertTrue(board.movePiece(board.parseSquare("e4"), board.parseSquare("d5")));
+        assertTrue(board.undoMove());
+        assertSame(capturingPawn, board.parseSquare("e4").getPiece());
+        assertSame(capturedPawn, board.parseSquare("d5").getPiece());
+        assertSame(board.parseSquare("e4"), capturingPawn.getPosition());
+
+        board = new Board();
+        put(7, 4, new King("white", square(7, 4)));
+        put(0, 4, new King("black", square(0, 4)));
+        Pawn pawn = put(1, 0, new Pawn("white", square(1, 0)));
+        assertTrue(board.movePiece(square(1, 0), square(0, 0)));
+        assertInstanceOf(Queen.class, square(0, 0).getPiece());
+        assertTrue(board.undoMove());
+        assertSame(pawn, square(1, 0).getPiece());
+        assertNull(square(0, 0).getPiece());
+        assertSame(square(1, 0), pawn.getPosition());
+    }
+
+    @Test
+    void undoReturnsFalseWhenThereIsNoMoveToRevert() {
+        board.initialize();
+
+        assertFalse(board.undoMove());
+        assertInstanceOf(Pawn.class, board.parseSquare("e2").getPiece());
+        assertNull(board.parseSquare("e4").getPiece());
+    }
+
+    @Test
     void capturesAnOpponentPieceAndUpdatesTheDestinationSquare() {
         board.initialize();
         assertTrue(board.movePiece(board.parseSquare("e2"), board.parseSquare("e4")));
