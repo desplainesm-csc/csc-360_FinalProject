@@ -1,7 +1,9 @@
 package com.melody;
 
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.Deque;
+import java.util.List;
 
 /**
  * Represents the 8x8 or 64 tiled chess board and game/state rules.
@@ -139,6 +141,29 @@ public class Board {
         setPiece(fromRow, fromColumn, piece);
         setPiece(toRow, toColumn, captured);
         return valid;
+    }
+
+    /**
+     * Gets the legal destinations for the piece on the selected square.
+     *
+     * @param from square containing the selected piece
+     * @return legal destination squares, or an empty list when no piece is selected
+     */
+    public List<Square> getPossibleMoves(Square from) {
+        List<Square> possibleMoves = new ArrayList<>();
+        if (from == null || !from.isOccupied()) {
+            return possibleMoves;
+        }
+
+        for (int row = 0; row < 8; row++) {
+            for (int column = 0; column < 8; column++) {
+                Square target = squares[row][column];
+                if (isValidMove(from, target)) {
+                    possibleMoves.add(target);
+                }
+            }
+        }
+        return possibleMoves;
     }
 
     /**
