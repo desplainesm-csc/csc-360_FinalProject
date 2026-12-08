@@ -181,22 +181,20 @@
                     </execution>
                 </executions>
             </plugin>
-        </plugins>
+          <plugin>
+             <groupId>org.apache.maven.plugins</groupId>
+             <artifactId>maven-javadoc-plugin</artifactId>
+             <version>3.10.0</version>
+             <executions>
+                <execution>
+                  <id>javadoc-site</id>
+                  <phase>site</phase>
+                  <goals>
+                  <goal>javadoc</goal>
+                  </goals>
+               </execution>
+            </executions>
+         </plugin>
+       </plugins>
     </build>
-
-    <!-- Bind plug-ins to reporting (site) lifecycle -->
-    <reporting>
-        <plugins>
-            <!-- Javadoc plugin-->
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-javadoc-plugin</artifactId>
-                <version>3.12.0</version>     
-                <configuration>
-                    <doclint>none</doclint>     
-                    <show>package</show>
-                </configuration>
-            </plugin>
-        </plugins>
-    </reporting>
 </project>
