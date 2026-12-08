@@ -102,7 +102,8 @@
                                         </limit>
                                     </limits>
                                     <excludes>
-                                        <exclude>com.melody.App</exclude>
+                                        <exclude>com.melody.App*</exclude>
+                                        <exclude>com.melody.Main</exclude>
                                     </excludes>
                                 </rule>
                             </rules>
