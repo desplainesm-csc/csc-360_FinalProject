@@ -49,7 +49,11 @@ public class Pawn extends Piece {
                 && target.isOccupied();
     }
 
-    /** Promotes this pawn to a queen by default. */
+    /**
+     * Promotes this pawn to a queen by default.
+     *
+     * @return the promoted queen
+     */
     public Piece promote() {
         return promote(PieceType.QUEEN);
     }

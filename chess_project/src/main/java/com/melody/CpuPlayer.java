@@ -33,6 +33,11 @@ public class CpuPlayer extends Player {
         this.random = random;
     }
 
+    /**
+     * Evaluates legal moves and applies the highest-scoring move.
+     *
+     * @param board board on which to move
+     */
     @Override
     public void makeMove(Board board) {
         List<int[]> legalMoves = findLegalMoves(board, color);
@@ -247,8 +252,3 @@ public class CpuPlayer extends Player {
         return moveColor.equalsIgnoreCase("white") ? "black" : "white";
     }
 }
-    /**
-     * Evaluates legal moves and applies the highest-scoring move.
-     *
-     * @param board board on which to move
-     */
