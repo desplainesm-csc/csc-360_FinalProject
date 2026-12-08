@@ -126,6 +126,31 @@
                     </execution>
                 </executions>
             </plugin>
+
+
+            <!--adding plant uml maven plugin-->
+            <plugin>
+                <artifactId>plantuml-generator-maven-plugin</artifactId>
+                <groupId>de.elnarion.maven</groupId>
+                <version>1.1.2</version>
+                <executions>
+                    <execution>
+                        <id>generate-simple-diagram</id>
+                        <goals>
+                            <goal>generate</goal>
+                        </goals>
+                        <phase>process-classes</phase>
+                        <configuration>
+                            <outputFilename>classes.puml</outputFilename>
+                            <scanPackages>
+                                <scanPackage>
+                                    com.melody
+                                </scanPackage>
+                            </scanPackages>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
         </plugins>
     </build>
 </project>
